@@ -1,0 +1,174 @@
+**HOST_A:** Welcome to today’s episode where we dive into Chapter 6 – Aircraft Painting and Finishing. We’ll explore essential topics such as the safety of butyrate dope, common painting defects, and the regulations surrounding aircraft registration numbers. 
+
+**HOST_B:** Thank you for joining us as we covered Chapter 6 – Aircraft Painting and Finishing. Be sure to tune in next time for more insights into aircraft maintenance and regulatory standards.
+
+HOST_A: 1. Why is butyrate dope safer to use than nitrate dope?
+HOST_B: Answer: It is much less flammable.
+HOST_A: Explanation: Cellulose acetate butyrate (butyrate) dope has a lower flammability risk than
+cellulose nitrate dope.
+HOST_B: Why correct: Reduced flammability makes butyrate dope safer to handle and use.
+HOST_A: Reference: JSAT 5-3
+
+HOST_A: 2. What are the two types of dope used for fabric
+finishes?
+HOST_B: Answer: Cellulose Nitrate and Cellulose Acetate Butyrate.
+HOST_A: Explanation: These are the two traditional types of dope used in aircraft fabric finishing
+systems.
+HOST_B: Why correct: Both are used as fabric coatings to protect and finish aircraft fabric.
+HOST_A: Reference: JSAT 5-3
+
+HOST_A: 3. What is the appearance of a blushing paint finish?
+HOST_B: Answer: Chalky or cloudy.
+HOST_A: Explanation: Blushing occurs when moisture becomes trapped in the finish during application
+or drying.
+HOST_B: Why correct: The trapped moisture causes the finish to lose its clear appearance and develop
+a cloudy or chalky look.
+HOST_A: Reference: JSAT 6-3
+
+HOST_A: 4. What finishing defect is the result of a paint room
+temperature that is too warm?
+HOST_B: Answer: Pinholes or blisters.
+HOST_A: Explanation: Excessive room temperature can cause the coating's surface to dry too quickly,
+trapping solvents or gases beneath the surface.
+HOST_B: Why correct: Trapped vapors can create small holes or raised bubbles in the paint film.
+HOST_A: Reference: JSAT 6-3
+
+HOST_A: 5. What causes dope to blush?
+HOST_B: Answer: High humidity, moisture in the spray system, or application over a damp surface.
+HOST_A: Explanation: Moisture interferes with the proper drying of dope and can become trapped in the
+finish.
+HOST_B: Why correct: The moisture produces a cloudy or milky appearance known as blushing.
+HOST_A: Reference: JSAT 6-3
+
+HOST_A: 6. What factors cause spray paint sags and runs?
+HOST_B: Answer: Inadequate surface preparation or paint sprayed on too thickly.
+HOST_A: Explanation: Poor surface preparation can prevent proper paint adhesion. Applying too much
+paint in one area can cause the wet coating to flow downward.
+HOST_B: Why correct: These conditions produce uneven paint thickness and visible runs or sags.
+HOST_A: Reference: JSAT 6-3
+
+HOST_A: 7. What components or parts of the airframe must be
+protected from damage when using paint stripper?
+HOST_B: Answer: Windshields and windows, plastics, composites, synthetic rubber, and fabrics.
+HOST_A: Explanation: Paint strippers can chemically attack or damage materials other than the paint
+being removed.
+HOST_B: Why correct: These materials may soften, discolor, weaken, or otherwise deteriorate when
+exposed to incompatible paint removers.
+HOST_A: Reference: JSAT 6-7
+
+HOST_A: 8. What is the function of zinc-chromate or wash
+primers?
+HOST_B: Answer: Primers serve to inhibit corrosion and provide a good bond between the metal and the
+topcoats.
+HOST_A: Explanation: Primers prepare metal surfaces for finishing by providing corrosion protection and
+improving adhesion.
+HOST_B: Why correct: They help protect the underlying metal and allow subsequent paint layers to
+adhere properly.
+HOST_A: Reference: JSAT 6-10
+
+HOST_A: 9. Name several common types of paint used on aircraft.
+HOST_B: Answer: Zinc-chromate and wash primers, synthetic enamels, acrylic lacquer, and
+polyurethane.
+HOST_A: Explanation: Aircraft finishing systems use different primers and topcoats depending on the
+aircraft material and approved finishing specifications.
+HOST_B: Why correct: These are common types of coatings identified in the study material.
+HOST_A: Reference: JSAT 6-9
+
+HOST_A: 10. What is the proper thinner to use with zinc-chromate
+primer?
+HOST_B: Answer: Toluene.
+HOST_A: Explanation: Toluene is identified in the study guide as the thinner for zinc-chromate primer.
+HOST_B: Why correct: The thinner must be compatible with the primer to achieve the intended
+application and finish.
+HOST_A: Reference: JSAT 6-16
+
+HOST_A: 11. What health and safety precautions must be observed
+when using the toxic solvents and thinners that are part
+of modern finishing systems?
+HOST_B: Answer: Respirators and/or masks must be worn when spraying finishes.
+HOST_A: Explanation: Finishing materials can release hazardous vapors and airborne particles during
+spraying.
+HOST_B: Why correct: Respiratory protection reduces exposure to harmful substances. The appropriate
+respirator, cartridges, ventilation, and other protective equipment must follow the product safety
+data sheet and applicable requirements.
+HOST_A: Reference: JSAT 6-20
+
+HOST_A: 12. If spray painting dust causes a surface to appear dry
+and rough, what are the most likely causes?
+HOST_B: Answer: Too much air pressure or the spray gun is too far from the surface being painted.
+HOST_A: Explanation: Excessive air pressure or excessive gun distance can cause paint droplets to
+partially dry before reaching the surface.
+HOST_B: Why correct: The partially dried particles create a rough, dry-looking finish instead of a smooth
+coating.
+HOST_A: Reference: JSAT 6-26
+
+HOST_A: 13. What causes "orange-peel"?
+HOST_B: Answer: Spray pressure too high, use of a thinner that dries too fast, cold temperatures, or a
+damp draft over the surface.
+HOST_A: Explanation: Orange-peel is a surface defect that resembles the texture of an orange skin. It
+occurs when the paint does not flow and level properly.
+HOST_B: Why correct: These conditions interfere with paint flow, leveling, and drying.
+HOST_A: Reference: JSAT 6-30
+
+HOST_A: 14. What regulation governs the application of the
+registration numbers to aircraft registered in the United
+States?
+HOST_B: Answer: FAR Part 45.
+HOST_A: Explanation: 14 CFR Part 45 contains requirements for identification and registration marks on
+aircraft.
+HOST_B: Why correct: It establishes the regulatory requirements for aircraft nationality and registration
+markings.
+HOST_A: Reference: JSAT 6-31
+
+HOST_A: 15. Other than appearance, what is another reason for
+touching up painted surfaces?
+HOST_B: Answer: Reduction or elimination of general corrosion problems.
+HOST_A: Explanation: Damaged or missing paint exposes the underlying material to moisture and other
+environmental conditions.
+HOST_B: Why correct: Touch-up paint restores protective coverage and helps prevent corrosion.
+HOST_A: Reference: JSGT 12-28
+
+HOST_A: 16. What references should be used to determine if a
+control surface must be checked and/or rebalanced after
+painting?
+HOST_B: Answer: The manufacturer's service manual.
+HOST_A: Explanation: Added paint can change the weight and balance characteristics of a control
+surface.
+HOST_B: Why correct: The manufacturer's instructions identify the inspection and balancing
+requirements following painting.
+HOST_A: Reference: JSAT 6-29
+
+HOST_A: 17. What would be the effect if dope was used over paint
+or enamel?
+HOST_B: Answer: The dope tends to dissolve these materials.
+HOST_A: Explanation: Dope contains solvents that may be incompatible with existing paint or enamel
+coatings.
+HOST_B: Why correct: The solvents can soften or dissolve the underlying finish, damaging the coating
+system.
+HOST_A: Reference: AC 43.13-1B
+
+HOST_A: 18. What are the three most commonly used methods of
+applying paint?
+HOST_B: Answer: Dipping, brushing, and spraying.
+HOST_A: Explanation: These are three basic methods for applying paint to aircraft components and
+surfaces.
+HOST_B: Why correct: Each method applies a coating differently depending on the component, material,
+and finishing requirements.
+HOST_A: Reference: FAH
+
+HOST_A: 19. What is the effect on paint finishes if too much drier is
+added to the paint?
+HOST_B: Answer: The paint film will be brittle and tend to crack and peel.
+HOST_A: Explanation: Excessive drier can interfere with the normal curing characteristics of the paint.
+HOST_B: Why correct: The resulting paint film may lose flexibility and become more likely to crack or
+peel.
+HOST_A: Reference: FAH
+
+HOST_A: 20. What paint system(s) may be used with epoxy
+topcoats?
+HOST_B: Answer: Any paint system in good condition.
+HOST_A: Explanation: The study guide identifies a paint system in good condition as acceptable for use
+with epoxy topcoats.
+HOST_B: Why correct: The condition of the existing finish is important to achieving a satisfactory coating
+application.
+HOST_A: Reference: FAH

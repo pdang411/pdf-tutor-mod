@@ -1,0 +1,45 @@
+# Runtime data: never transfer to a new install
+*.sqlite3
+*.sqlite3-*
+*.sqlite
+*.db
+*.db3
+*.pdf
+*.onnx
+*.onnx.json
+*.wav
+*.mp3
+*.log
+*.bak
+*.bak*
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
+responses.json
+
+# Runtime folders stay on the current device
+workspace/
+*backup*/
+workspace/flash-gen-data/*
+workspace/pdf-tutor-data/*
+workspace/flashcard/*
+workspace/flash-gen-data-backup-*/
+PDFcombo-ssl/data/*
+!workspace/**/.gitkeep
+!PDFcombo-ssl/data/.gitkeep
+
+# Build and editor artifacts
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/
+node_modules/
+.playwright-mcp/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>PDF2Audio Podcast Maker</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">PDF <span>Podcast Maker</span></a>
+    <div id="service-status" class="service-status" aria-live="polite">Checking services...</div>
+  </header>
+
+  <main class="workspace">
+    <aside class="settings-panel">
+      <div class="panel-title">
+        <div><p class="eyebrow">PODCAST SETTINGS</p><h2>Source and Models</h2></div>
+      </div>
+
+      <label class="field-label" for="pdf-files">PDF source files</label>
+      <input id="pdf-files" class="field file-field" type="file" accept=".pdf,application/pdf" multiple>
+
+      <label class="field-label" for="provider">Text generation provider</label>
+      <select id="provider" class="field">
+        <option value="ollama">Ollama (local)</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+
+      <label class="field-label" for="model">Model</label>
+      <div class="form-row model-row">
+        <select id="model" class="field"><option value="">Loading models...</option></select>
+        <button id="refresh-models" class="button icon" type="button" title="Refresh models" aria-label="Refresh models">Refresh</button>
+      </div>
+      <div id="model-status" class="message small-text" aria-live="polite"></div>
+      <div id="provider-note" class="message small-text"></div>
+
+      <label class="field-label" for="template">Podcast format</label>
+      <select id="template" class="field">
+        <option>Podcast</option>
+        <option>Lecture</option>
+        <option>Summary</option>
+        <option>Short Summary</option>
+      </select>
+
+      <label class="field-label" for="subject">Podcast subject override (optional)</label>
+      <input id="subject" class="field" type="text" placeholder="Auto-detect from PDF title and questions">
+
+      <label class="field-label" for="instructions">Additional instructions</label>
+      <textarea id="instructions" class="field" rows="3" placeholder="Audience, tone, focus..."></textarea>
+
+      <label class="field-label" for="intro-instructions">Intro instructions</label>
+      <textarea id="intro-instructions" class="field" rows="2" placeholder="How should the episode open?"></textarea>
+
+      <label class="field-label" for="dialog-instructions">Dialogue instructions</label>
+      <textarea id="dialog-instructions" class="field" rows="3" placeholder="Pacing, speaker roles, discussion style..."></textarea>
+
+      <hr>
+      <p class="eyebrow">PIPER VOICES</p>
+      <label class="field-label" for="voice-a">Host A</label>
+      <select id="voice-a" class="field"><option value="">Loading voices...</option></select>
+      <label class="field-label" for="voice-b">Host B</label>
+      <select id="voice-b" class="field"><option value="">Loading voices...</option></select>
+      <div id="voice-status" class="message small-text" aria-live="polite"></div>
+      
+      <hr>
+      <p class="eyebrow">PLAYBACK SPEED</p>
+      <label class="field-label" for="speed-control">Audio speed</label>
+      <input id="speed-control" class="field" type="range" min="0.5" max="2.0" step="0.1" value="1.0">
+      <div class="message small-text" id="speed-value">1.0x</div>
+    </aside>
+
+    <section class="editor-panel">
+      <div class="editor-header">
+        <div><p class="eyebrow">SCRIPT AND AUDIO</p><h1>Create a podcast from your PDFs</h1></div>
+        <div id="work-status" class="message" aria-live="polite">Ready</div>
+      </div>
+
+      <section class="card">
+        <div class="section-title">
+          <div><p class="eyebrow">01 / DRAFT</p><h2>Podcast transcript</h2></div>
+          <button id="generate-draft" class="button primary" type="button">Generate draft</button>
+        </div>
+        <p class="message">Numbered source questions, answers, explanations, and references are preserved verbatim.</p>
+        <label class="field-label" for="transcript">Edit the transcript before creating audio</label>
+        <textarea id="transcript" class="field transcript" placeholder="Your generated podcast script will appear here. Use HOST_A: and HOST_B: labels to assign Piper voices."></textarea>
+        <div class="feedback-row">
+          <label class="feedback-label" for="feedback">Revision feedback</label>
+          <textarea id="feedback" class="field feedback" rows="2" placeholder="Optional notes for revising the current draft..."></textarea>
+          <button id="regenerate-draft" class="button" type="button">Regenerate with feedback</button>
+        </div>
+      </section>
+
+      <section class="card audio-card">
+        <div class="section-title">
+          <div><p class="eyebrow">02 / PIPER TTS</p><h2>Podcast audio</h2></div>
+          <button id="generate-audio" class="button primary" type="button">Create audio</button>
+        </div>
+        <audio id="audio-player" controls hidden></audio>
+        <a id="download-audio" class="button download" hidden>Download MP3</a>
+        <p id="audio-note" class="message">Generate a transcript, then create the audio with Piper.</p>
+      </section>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

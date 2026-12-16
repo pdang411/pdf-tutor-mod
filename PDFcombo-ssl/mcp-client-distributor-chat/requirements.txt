@@ -1,0 +1,5 @@
+gradio>=5.0
+smolagents[openai,mcp]>=1.17
+mcp>=1.0,<2
+requests>=2.32
+python-dotenv>=1.0

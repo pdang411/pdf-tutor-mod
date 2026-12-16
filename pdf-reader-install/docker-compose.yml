@@ -1,0 +1,52 @@
+name: pdf-reader-install
+
+networks:
+  app-net:
+    driver: bridge
+
+services:
+  piper-tts:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.tts
+    container_name: pdf_reader_piper_tts
+    ports:
+      - "5000:5000"
+    environment:
+      - MODEL=${PIPER_MODEL:-en_US-lessac-medium}
+      - DATA_DIR=/app/data
+      - HOST=0.0.0.0
+      - PORT=5000
+      - USE_CUDA=false
+      - ESPEAK_DATA_PATH=/usr/share/espeak-ng-data
+      - LLM_URL=${LLM_BASE_URL:-http://192.168.1.16:11434}/v1
+    volumes:
+      - ./PDFcombo-ssl/data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+
+  pdf-reader:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.pdf-reader
+    container_name: pdf_audiobook_reader
+    ports:
+      - "8501:8501"
+    environment:
+      - TTS_BASE_URL=http://piper-tts:5000
+      - TTS_TIMEOUT_SECONDS=${TTS_TIMEOUT_SECONDS:-180}
+      - TTS_MAX_CHARS=${TTS_MAX_CHARS:-2000}
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://192.168.1.16:11434}
+      - LLM_MODEL=${LLM_MODEL:-llama3}
+      - PDF_READER_LOCAL_DIR=/app
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-500}
+    volumes:
+      - ./PDFcombo-ssl:/app
+      - ./PDFcombo-ssl/data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy

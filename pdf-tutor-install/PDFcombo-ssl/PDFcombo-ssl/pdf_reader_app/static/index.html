@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>PDF Audiobook Reader</title>
+  <link rel="stylesheet" href="/css/app.css?v=panels-2">
+  <script src="/vendor/pdfjs/pdf.min.js"></script>
+  <script type="module" src="/js/app.js?v=word-sync-4"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">PDF <span>Audiobook Reader</span></a>
+    <div id="service-status" class="service-status" aria-live="polite">Checking services…</div>
+    <label class="button primary upload-button" for="upload">＋ Add PDF</label>
+    <input id="upload" type="file" accept="application/pdf,.pdf" hidden>
+  </header>
+
+  <main class="workspace">
+    <aside id="library-panel" class="library-panel">
+      <button class="panel-toggle" id="toggle-library" type="button" aria-expanded="true" aria-controls="library-panel" aria-label="Collapse library panel" title="Click to collapse · drag to resize">‹</button>
+      <button class="panel-rail" id="rail-library" type="button" aria-label="Expand library panel" title="Expand library panel" hidden>› LIBRARY</button>
+      <div class="panel-scroll">
+        <div class="section-heading"><span>LIBRARY</span><button id="refresh-library" class="icon-button" aria-label="Refresh library">↻</button></div>
+        <div id="library-list" class="library-list"><p class="muted">Your documents will appear here.</p></div>
+
+        <div class="section-heading blocks-heading"><span>ON THIS DEVICE</span></div>
+        <div id="local-list" class="library-list"><p class="muted">Looking for PDFs…</p></div>
+
+        <div class="section-heading blocks-heading"><span>OUTLINE</span></div>
+        <div id="outline-list" class="library-list"><p class="muted">No chapters in this PDF.</p></div>
+      </div>
+    </aside>
+
+    <section class="reader-panel">
+      <div class="reader-toolbar">
+        <div id="document-title" class="document-title">Choose a PDF to begin</div>
+        <div class="reader-controls">
+          <button id="delete-document" class="button" hidden>Delete</button>
+          <button id="previous-page" class="button" aria-label="Previous page">‹</button>
+          <label class="page-control"><input id="page-number" type="number" min="1" value="1" aria-label="Page number"> <span id="page-total">/ 0</span></label>
+          <button id="next-page" class="button" aria-label="Next page">›</button>
+          <button id="zoom-out" class="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" class="button" aria-label="Zoom in">+</button>
+          <button id="ocr-page" class="button" title="Re-extract this page with OCR">OCR page</button>
+          <button id="toggle-text" class="button" aria-pressed="false">Text view</button>
+        </div>
+      </div>
+
+      <div id="reader-empty" class="empty-reader">
+        <div class="empty-icon">▤</div>
+        <h1>Your reading desk</h1>
+        <p>Upload a PDF or choose one from this device. Pages are rendered locally in your browser.</p>
+        <label class="button primary" for="upload">Choose PDF</label>
+      </div>
+
+      <div id="pdf-stage" class="pdf-stage" hidden>
+        <div id="pdf-page" class="pdf-page">
+          <canvas id="pdf-canvas"></canvas>
+          <div id="pdf-text-layer" class="text-layer"></div>
+        </div>
+      </div>
+
+      <div id="text-view" class="text-view" hidden>
+        <pre id="page-text"></pre>
+      </div>
+
+      <div id="reader-footer" class="reader-footer" hidden>
+        <span id="reader-status">Ready.</span>
+        <span id="page-status">Page 1</span>
+      </div>
+    </section>
+
+    <aside id="audio-panel" class="audio-panel">
+      <button class="panel-toggle" id="toggle-audio" type="button" aria-expanded="true" aria-controls="audio-panel" aria-label="Collapse audio panel" title="Click to collapse · drag to resize">›</button>
+      <button class="panel-rail" id="rail-audio" type="button" aria-label="Expand audio panel" title="Expand audio panel" hidden>AUDIO ‹</button>
+      <div class="panel-scroll">
+      <nav class="tabs" aria-label="Reader modes">
+        <button class="tab active" data-mode="listen">Listen</button>
+        <button class="tab" data-mode="voice">Voice</button>
+        <button class="tab" data-mode="settings">Settings</button>
+      </nav>
+
+      <section id="panel-listen" class="mode-panel">
+        <div class="panel-title">
+          <div><p class="eyebrow">TEXT TO SPEECH</p><h2>Listen to this page</h2></div>
+        </div>
+        <button id="read-page" class="button primary wide">▶ Read this page</button>
+        <button id="stop-audio" class="button wide" hidden>■ Stop</button>
+        <audio id="audio-player" controls preload="none" hidden></audio>
+        <div class="form-row">
+          <label class="field-label">Download <a id="download-wav" class="button wide" download hidden>⬇ Save WAV</a></label>
+        </div>
+        <div id="sync-text" class="sync-text"><p class="muted small-text">Word-by-word highlighting appears here while audio plays.</p></div>
+      </section>
+
+      <section id="panel-voice" class="mode-panel" hidden>
+        <div class="panel-title"><div><p class="eyebrow">HANDS FREE</p><h2>Voice commands</h2></div></div>
+        <p class="muted small-text">Try “next page”, “back”, “page 5”, “read page 3”, “chapter 1”, “read”, or “speed 1.5”.</p>
+        <label class="field-label" for="command-input">Command</label>
+        <input id="command-input" class="field" placeholder="Say or type a command…">
+        <button id="send-command" class="button primary wide">Send command</button>
+        <div id="command-status" class="message" aria-live="polite"></div>
+        <hr>
+        <label class="switch-row"><input id="hands-free" type="checkbox"> <span>Hands-free mode (continuous listening)</span></label>
+        <div id="mic-status" class="message" aria-live="polite"></div>
+      </section>
+
+      <section id="panel-settings" class="mode-panel" hidden>
+        <div class="panel-title"><div><p class="eyebrow">PLAYBACK</p><h2>Voice settings</h2></div></div>
+        <label class="field-label" for="rate">Reading speed: <span id="rate-value">1.00</span>×</label>
+        <input id="rate" type="range" min="0.5" max="2" step="0.05" value="1">
+        <label class="field-label" for="voice-select">Piper voice</label>
+        <select id="voice-select" class="field"><option value="">Piper default</option></select>
+        <label class="field-label" for="length-scale">Length scale (pace): <span id="length-scale-value">1.00</span></label>
+        <input id="length-scale" type="range" min="0.5" max="2" step="0.05" value="1">
+        <label class="field-label" for="noise-scale">Noise scale: <span id="noise-scale-value">0.667</span></label>
+        <input id="noise-scale" type="range" min="0" max="1" step="0.05" value="0.667">
+        <label class="field-label" for="noise-w">Noise W: <span id="noise-w-value">0.80</span></label>
+        <input id="noise-w" type="range" min="0" max="1" step="0.05" value="0.8">
+        <label class="switch-row"><input id="sync-toggle" type="checkbox" checked> <span>Word-by-word highlighting</span></label>
+        <hr>
+        <div id="settings-status" class="settings-status"></div>
+      </section>
+
+      <div id="global-error" class="error-banner" role="alert" hidden></div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

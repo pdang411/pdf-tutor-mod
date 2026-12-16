@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>PDF Study Desk</title>
+  <link rel="stylesheet" href="/css/app.css?v=panels-2">
+  <script src="/vendor/pdfjs/pdf.min.js"></script>
+  <script type="module" src="/js/app.js?v=ollama-model-1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">PDF <span>Study Desk</span></a>
+    <nav id="app-nav" class="app-nav" aria-label="Apps"></nav>
+    <div id="service-status" class="service-status" aria-live="polite">Checking services…</div>
+    <label class="upload-button button primary" for="upload">Add PDF</label>
+    <input id="upload" type="file" accept="application/pdf,.pdf" hidden>
+  </header>
+  <script>
+    (function () {
+      var SELF_PORT = 8535;
+      var apps = [
+        { port: 8501, label: "Reader", proto: "https" },
+        { port: 8520, label: "Assistant", proto: "https" },
+        { port: 8522, label: "Podcast", proto: "http" },
+        { port: 8535, label: "Study Desk", proto: "http" }
+      ];
+      var nav = document.getElementById("app-nav");
+      if (!nav) return;
+      var host = location.hostname || "localhost";
+      apps.forEach(function (app) {
+        var self = app.port === SELF_PORT;
+        var el = document.createElement(self ? "span" : "a");
+        if (!self) el.href = app.proto + "://" + host + ":" + app.port + "/";
+        el.className = "app-link" + (self ? " current" : "");
+        if (self) el.setAttribute("aria-current", "page");
+        el.textContent = app.label;
+        nav.appendChild(el);
+      });
+    })();
+  </script>
+  <main class="workspace">
+    <aside id="library-panel" class="library-panel">
+      <button class="panel-toggle" id="toggle-library" type="button" aria-expanded="true" aria-controls="library-panel" aria-label="Collapse library panel" title="Click to collapse · drag to resize">‹</button>
+      <button class="panel-rail" id="rail-library" type="button" aria-label="Expand library panel" title="Expand library panel" hidden>› LIBRARY</button>
+      <div class="panel-scroll">
+        <div class="section-heading"><span>LIBRARY</span><button id="refresh-library" class="icon-button" aria-label="Refresh library">↻</button></div>
+        <div id="library-list" class="library-list"><p class="muted">Your documents will appear here.</p></div>
+        <div class="section-heading decks-heading"><span>DECKS</span><button id="refresh-decks" class="icon-button" aria-label="Refresh decks">↻</button></div>
+        <div id="deck-list" class="deck-list"><p class="muted">No saved decks yet.</p></div>
+      </div>
+    </aside>
+    <section class="reader-panel">
+      <div class="reader-toolbar">
+        <div id="document-title" class="document-title">Choose a PDF to begin</div>
+        <div class="reader-controls">
+          <button id="delete-document" class="button" hidden>Delete PDF</button>
+          <button id="previous-page" class="button" aria-label="Previous page">‹</button>
+          <label class="page-control"><input id="page-number" type="number" min="1" value="1" aria-label="Page number"> <span id="page-total">/ 0</span></label>
+          <button id="next-page" class="button" aria-label="Next page">›</button>
+          <button id="zoom-out" class="button" aria-label="Zoom out">−</button>
+          <button id="zoom-in" class="button" aria-label="Zoom in">+</button>
+          <select id="outline-select" class="field" aria-label="Document outline" hidden></select>
+        </div>
+      </div>
+      <div id="reader-empty" class="empty-reader">
+        <div class="empty-icon">▤</div><h1>Your reading desk</h1>
+        <p>Upload a PDF or select one from the library. Text is extracted once and kept locally.</p>
+        <label class="button primary" for="upload">Choose PDF</label>
+      </div>
+      <div id="pdf-stage" class="pdf-stage" hidden>
+        <div id="pdf-page" class="pdf-page">
+          <canvas id="pdf-canvas"></canvas>
+          <div id="pdf-text-layer" class="text-layer"></div>
+        </div>
+      </div>
+      <div id="reader-footer" class="reader-footer" hidden>
+        <span id="selection-state">Select text to make grounded cards or ask the tutor.</span>
+        <button id="make-selection-cards" class="button small">Cards from selection</button>
+      </div>
+    </section>
+    <aside id="study-panel" class="study-panel">
+      <button class="panel-toggle" id="toggle-study" type="button" aria-expanded="true" aria-controls="study-panel" aria-label="Collapse study panel" title="Click to collapse · drag to resize">›</button>
+      <button class="panel-rail" id="rail-study" type="button" aria-label="Expand study panel" title="Expand study panel" hidden>STUDY ‹</button>
+      <div class="panel-scroll">
+      <nav class="tabs" aria-label="Study modes">
+        <button class="tab active" data-mode="flashcards">Cards</button>
+        <button class="tab" data-mode="review">Review</button>
+        <button class="tab" data-mode="tutor">Tutor</button>
+        <button class="tab" data-mode="settings">Settings</button>
+      </nav>
+      <section id="panel-flashcards" class="mode-panel">
+        <div class="panel-title"><div><p class="eyebrow">FLASHCARD STUDIO</p><h2>Build your deck</h2></div><button id="delete-deck" class="button small" hidden>Delete deck</button></div>
+        <label class="field-label" for="llm-provider">Flashcard LLM</label>
+        <select id="llm-provider" class="field"><option value="ollama">Ollama (default)</option><option value="openrouter">OpenRouter</option></select>
+        <div id="ollama-options">
+          <label class="field-label" for="ollama-model">Ollama model</label>
+          <select id="ollama-model" class="field"><option value="">Default from server</option></select>
+          <button id="refresh-ollama-models" class="button small" type="button">Refresh models</button>
+          <p id="ollama-model-status" class="message" aria-live="polite"></p>
+        </div>
+        <div id="openrouter-options" hidden>
+          <label class="field-label" for="openrouter-model">OpenRouter model</label>
+          <select id="openrouter-model" class="field"><option value="">Select a model</option></select>
+          <button id="refresh-openrouter-models" class="button small" type="button">Refresh models</button>
+          <p id="openrouter-model-status" class="message" aria-live="polite"></p>
+          <p class="muted small-text">OpenRouter sends selected document text to an external provider and may charge for use. Prices shown are USD per million input/output tokens; other charges may apply.</p>
+        </div>
+        <label class="field-label" for="generation-scope">Source</label>
+        <select id="generation-scope" class="field">
+          <option value="selection">Selected text</option><option value="page">Current page</option>
+          <option value="range">Page range</option><option value="whole">Whole document</option>
+        </select>
+        <div id="range-fields" class="range-fields" hidden>
+          <label>From <input id="range-start" type="number" min="1" value="1"></label>
+          <label>To <input id="range-end" type="number" min="1" value="1"></label>
+        </div>
+        <div class="form-row">
+          <label class="field-label">Cards <input id="card-count" class="field" type="number" min="1" max="30" value="10"></label>
+          <label class="field-label">Level <select id="card-difficulty" class="field"><option>standard</option><option>easy</option><option>challenging</option></select></label>
+        </div>
+        <button id="generate-cards" class="button primary wide">Generate cards</button>
+        <div id="generation-message" class="message" aria-live="polite"></div>
+        <div id="card-grid" class="card-grid"></div>
+        <button id="new-card" class="button wide">＋ Add a card</button>
+        <button id="export-deck" class="button primary wide">Approve and export deck</button>
+        <div id="export-status" class="message" aria-live="polite"></div>
+      </section>
+      <section id="panel-review" class="mode-panel" hidden>
+        <div class="panel-title"><div><p class="eyebrow">STUDY MODE</p><h2>Review cards</h2></div></div>
+        <label class="field-label" for="review-deck">Deck</label><select id="review-deck" class="field"></select>
+        <div id="review-progress" class="review-progress">Choose a deck to start.</div>
+        <button id="review-card" class="study-card" aria-label="Reveal answer"><span class="eyebrow">QUESTION</span><span id="review-front">No cards yet</span><span id="review-back" hidden></span><span class="reveal-hint">Space or Enter to reveal</span></button>
+        <div class="review-controls"><button id="review-prev" class="button">Previous</button><button id="review-next" class="button">Next</button><button id="review-shuffle" class="button">Shuffle</button></div>
+        <div class="review-controls"><button id="mark-again" class="button">Needs review</button><button id="mark-known" class="button primary">Know it</button></div>
+        <button id="speak-card" class="button wide">▶ Read card</button>
+        <button id="listen-answer" class="button wide">🎙 Answer aloud</button>
+        <div id="voice-answer-status" class="message" aria-live="polite"></div>
+      </section>
+      <section id="panel-tutor" class="mode-panel" hidden>
+        <div class="panel-title"><div><p class="eyebrow">DOCUMENT GROUNDED</p><h2>Ask your tutor</h2></div></div>
+        <p class="muted small-text">Answers use the open document's extracted text and cite source pages.</p>
+        <label class="field-label" for="tutor-question">Question</label>
+        <textarea id="tutor-question" class="field" rows="4" placeholder="Ask about this document…"></textarea>
+        <button id="ask-tutor" class="button primary wide">Ask question</button>
+        <div id="tutor-answer" class="tutor-answer" aria-live="polite"></div>
+        <button id="speak-answer" class="button wide" disabled>▶ Read answer</button>
+      </section>
+      <section id="panel-settings" class="mode-panel" hidden>
+        <div class="panel-title"><div><p class="eyebrow">CONNECTIONS</p><h2>Service status</h2></div></div>
+        <div id="settings-status" class="settings-status"></div>
+        <label class="field-label" for="voice-select">Piper voice</label><select id="voice-select" class="field"></select>
+        <label class="field-label" for="voice-test">Test voice</label><input id="voice-test" class="field" value="Your study desk is ready.">
+        <button id="test-voice" class="button wide">Play test</button>
+        <button id="run-ocr" class="button wide">OCR current page</button>
+        <hr>
+        <label class="button wide" for="legacy-import">Import Q&amp;A PDF/XLSX</label>
+        <input id="legacy-import" type="file" accept=".pdf,.xlsx" hidden>
+        <label class="field-label"><input id="legacy-ocr" type="checkbox"> OCR scanned PDFs during Q&amp;A import</label>
+        <p class="muted small-text">Microphone input depends on browser speech recognition and a trusted HTTPS origin. It is not provided by Piper.</p>
+      </section>
+      <div id="global-error" class="error-banner" role="alert" hidden></div>
+        </div>
+    </aside>
+  </main>
+</body>
+</html>

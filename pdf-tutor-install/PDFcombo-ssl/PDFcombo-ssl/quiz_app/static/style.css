@@ -1,0 +1,22 @@
+body { font: 16px system-ui, sans-serif; background: #101a22; color: #eef5f8; margin: 0; }
+main { max-width: 900px; margin: auto; padding: 1.5rem; }
+section, .card { background: #1c2b36; border-radius: .6rem; padding: 1rem; margin: 1rem 0; }
+button, select, textarea { font: inherit; margin: .25rem; padding: .5rem; }
+textarea { display: block; width: min(96%, 40rem); }
+button { cursor: pointer; }
+#status, #feedback, #mic-status { color: #b6e7d0; white-space: pre-wrap; }
+#quiz { max-width: 760px; margin: 1rem auto; }
+#question { text-align: center; font-size: 1.5rem; font-weight: 600; }
+#card { min-height: 8rem; border: 1px solid #587b8c; text-align: center; }
+#card-front { font-size: 1.25rem; }
+#progress-bar { width: 100%; }
+button { min-height: 2.75rem; border-radius: .4rem; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #81dbc0; }
+#speech-status { color: #b6e7d0; }
+#quiz { outline: 1px solid #6ee7c1; }
+#quiz #card { border-color: #6ee7c1; }
+#quiz #voice-select { border-color: #6ee7c1; }
+#quiz button { background: #6ee7c1; color: #09241e; border: 2px solid #6ee7c1; }
+#quiz button:hover:not(:disabled) { background: #91f3d5; border-color: #91f3d5; }
+#quiz button.is-listening { background: #a4f7df; border-color: #a4f7df; }

@@ -1,0 +1,23 @@
+FROM python:3.11-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends openssl \
+    && rm -rf /var/lib/apt/lists/*
+RUN openssl req -x509 -newkey rsa:2048 \
+    -keyout /etc/ssl/certs/pdf-tutor-key.pem \
+    -out /etc/ssl/certs/pdf-tutor-cert.pem \
+    -days 3650 -nodes -subj "/CN=localhost" \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+COPY requirements-quiz.txt .
+RUN pip install -r requirements-quiz.txt
+COPY deck_exchange.py ./
+COPY quiz_app/__init__.py quiz_app/db.py quiz_app/main.py quiz_app/webrtc.py ./quiz_app/
+COPY quiz_app/static/ ./quiz_app/static/
+COPY pdf_tutor_app/__init__.py pdf_tutor_app/config.py ./pdf_tutor_app/
+COPY pdf_tutor_app/api/__init__.py pdf_tutor_app/api/voice.py ./pdf_tutor_app/api/
+COPY pdf_tutor_app/services/__init__.py pdf_tutor_app/services/grading.py pdf_tutor_app/services/piper_client.py pdf_tutor_app/services/qa_parser.py pdf_tutor_app/services/voice_commands.py ./pdf_tutor_app/services/
+COPY pipertalk/__init__.py pipertalk/tts_utils.py ./pipertalk/
+EXPOSE 8536
+HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=3 \
+    CMD python -c "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8536/api/health', context=ssl.create_default_context(cafile='/etc/ssl/certs/pdf-tutor-cert.pem'), timeout=10)"
+CMD ["uvicorn", "quiz_app.main:app", "--host", "0.0.0.0", "--port", "8536", "--ssl-certfile", "/etc/ssl/certs/pdf-tutor-cert.pem", "--ssl-keyfile", "/etc/ssl/certs/pdf-tutor-key.pem"]

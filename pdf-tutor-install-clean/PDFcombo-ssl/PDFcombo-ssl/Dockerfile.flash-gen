@@ -1,0 +1,14 @@
+FROM python:3.11-slim-bookworm
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-tutor.txt .
+RUN pip install -r requirements-tutor.txt
+COPY deck_exchange.py ./
+COPY flash_gen_app/ ./flash_gen_app/
+COPY pdf_tutor_app/ ./pdf_tutor_app/
+COPY pipertalk/__init__.py pipertalk/tts_utils.py ./pipertalk/
+COPY static/ ./static/
+EXPOSE 8535
+CMD ["uvicorn", "flash_gen_app.main:app", "--host", "0.0.0.0", "--port", "8535"]

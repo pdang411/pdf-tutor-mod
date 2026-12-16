@@ -1,0 +1,33 @@
+FROM python:3.11-slim-bookworm
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    APP_HOST=0.0.0.0 \
+    APP_PORT=8535 \
+    APP_DATA_DIR=/app/data \
+    DATABASE_PATH=/app/data/flashcard_tutor.sqlite3
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssl \
+    tesseract-ocr \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN openssl req -x509 -newkey rsa:2048 \
+    -keyout /etc/ssl/certs/pdf-tutor-key.pem \
+    -out /etc/ssl/certs/pdf-tutor-cert.pem \
+    -days 3650 -nodes -subj "/CN=localhost" \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+
+COPY requirements-tutor.txt .
+RUN pip install -r requirements-tutor.txt
+
+COPY pdf_tutor_app/ ./pdf_tutor_app/
+COPY pipertalk/__init__.py ./pipertalk/
+COPY pipertalk/tts_utils.py ./pipertalk/
+COPY static/ ./static/
+
+EXPOSE 8535
+
+CMD ["uvicorn", "pdf_tutor_app.main:app", "--host", "0.0.0.0", "--port", "8535"]

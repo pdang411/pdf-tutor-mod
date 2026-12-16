@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>AI Assistant</title>
+  <link rel="stylesheet" href="/css/app.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">AI <span>Assistant</span></a>
+    <div id="service-status" class="service-status" aria-live="polite">Checking services…</div>
+  </header>
+
+  <main class="workspace">
+    <aside class="settings-panel">
+      <div class="panel-title">
+        <div><p class="eyebrow">CONFIGURATION</p><h2>Settings</h2></div>
+      </div>
+
+      <label class="field-label" for="provider">Provider</label>
+      <select id="provider" class="field">
+        <option value="ollama">Ollama (local)</option>
+        <option value="openrouter">OpenRouter</option>
+      </select>
+
+      <label class="field-label" for="model">Model</label>
+      <div class="form-row model-row">
+        <select id="model" class="field"><option value="">Loading models…</option></select>
+        <button id="refresh-models" class="button icon" title="Refresh models" aria-label="Refresh models">↻</button>
+      </div>
+      <div id="model-status" class="message small-text" aria-live="polite"></div>
+
+      <div id="openrouter-settings" hidden>
+        <label class="field-label" for="api-key">OpenRouter API key</label>
+        <input id="api-key" class="field" type="password" autocomplete="off" placeholder="sk-or-...">
+        <div id="key-status" class="message small-text"></div>
+      </div>
+
+      <label class="switch-row"><input id="tts-enabled" type="checkbox" checked> <span>TTS Enabled</span></label>
+
+      <label class="field-label" for="system-prompt">System Prompt</label>
+      <textarea id="system-prompt" class="field" rows="4" placeholder="System prompt...">You are a helpful assistant. Keep responses concise.</textarea>
+
+      <label class="field-label" for="voice">Voice</label>
+      <select id="voice" class="field"><option value="">Loading voices…</option></select>
+
+      <hr>
+
+      <div class="panel-title">
+        <div><p class="eyebrow">HANDS FREE</p><h2>Voice Mode</h2></div>
+      </div>
+      <label class="switch-row"><input id="voice-mode" type="checkbox"> <span>Enable Voice Mode</span></label>
+      <div id="voice-status" class="message" aria-live="polite">Toggle on for instant voice conversation</div>
+      <button id="stop-voice" class="button wide">Stop Voice Mode</button>
+      <button id="speak-command" class="button primary wide">Speak Command</button>
+
+      <hr>
+      <button id="clear-chat" class="button wide">Clear Chat</button>
+    </aside>
+
+    <section class="chat-panel">
+      <div class="chat-header">
+        <div><p class="eyebrow">CONVERSATION</p><h1>AI Assistant</h1></div>
+        <div id="chat-status" class="chat-status">Ready</div>
+      </div>
+
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty-chat">
+          <div class="empty-icon">◆</div>
+          <h2>Start a conversation</h2>
+          <p>Choose a provider and model on the left, then type or speak a message.</p>
+        </div>
+      </div>
+
+      <form id="chat-form" class="composer">
+        <textarea id="chat-input" class="field" rows="1" placeholder="Type a message..."></textarea>
+        <button id="send" type="submit" class="button primary">Send</button>
+      </form>
+
+      <!-- Hidden form: browser speech recognition submits through this bridge,
+           exactly like the original Streamlit app's hidden voice form. -->
+      <form id="hf-chat-form" class="hidden-form">
+        <input id="hf_chat_cmd" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button id="hf-send" type="submit" tabindex="-1" aria-hidden="true">Send</button>
+      </form>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

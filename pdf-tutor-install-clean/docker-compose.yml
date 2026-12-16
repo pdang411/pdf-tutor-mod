@@ -1,0 +1,412 @@
+name: pdf-reader
+
+networks:
+  app-net:
+    driver: bridge
+
+services:
+  piper-tts:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.tts
+    container_name: piper_tts_server
+    ports:
+      - "5000:5000"
+    environment:
+      - MODEL=en_US-lessac-medium
+      - DATA_DIR=/app/data
+      - HOST=0.0.0.0
+      - PORT=5000
+      - USE_CUDA=false
+      - ESPEAK_DATA_PATH=/usr/share/espeak-ng-data
+      # piper_ui.py calls /api/generate, so this must be the base URL, not /v1.
+      - LLM_URL=${PIPER_LLM_URL:-http://192.168.1.16:11434}
+      - LLM_MODEL=${LLM_MODEL:-llama3}
+    volumes:
+      - ./PDFcombo-ssl/data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  pdf-reader:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.pdf-reader
+      args:
+        # Include the LAN IP in the self-signed certificate SAN.
+        PUBLIC_IP: ${PUBLIC_IP:-192.168.1.19}
+    container_name: pdf_audiobook_reader
+    ports:
+      - "8501:8501"
+    environment:
+      - TTS_BASE_URL=http://piper-tts:5000
+      - LLM_BASE_URL=${PDF_READER_LLM_URL:-http://192.168.1.16:11434}
+      - LLM_MODEL=${LLM_MODEL:-llama3}
+      - PDF_READER_LOCAL_DIR=/app
+      - TTS_TIMEOUT_SECONDS=${TTS_TIMEOUT_SECONDS:-180}
+      - TTS_MAX_CHARS=${TTS_MAX_CHARS:-2000}
+    volumes:
+      - ./PDFcombo-ssl:/app
+      - ./PDFcombo-ssl/data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8501/api/health', context=ssl.create_default_context(cafile='/etc/ssl/certs/piper-cert.pem'), timeout=10)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  flash-gen:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.flash-gen
+    container_name: flash-gen
+    ports:
+      - "8535:8535"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8535
+      - APP_DATA_DIR=/app/data
+      - DATABASE_PATH=/app/data/flash_gen.sqlite3
+      - SHARED_FLASHCARD_DIR=/workspace/flashcard
+      - MAX_UPLOAD_MB=${MAX_UPLOAD_MB:-500}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://192.168.1.16:11434/v1}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3-coder:latest}
+      - OLLAMA_TIMEOUT_SECONDS=${OLLAMA_TIMEOUT_SECONDS:-600}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_TIMEOUT_SECONDS=${OPENROUTER_TIMEOUT_SECONDS:-600}
+      - FLASHCARD_TIMEOUT_SECONDS=${FLASHCARD_TIMEOUT_SECONDS:-600}
+      - FLASHCARD_MAX_TOKENS=${FLASHCARD_MAX_TOKENS:-12288}
+      - TTS_BASE_URL=http://piper-tts:5000
+      - TTS_TIMEOUT_SECONDS=${TTS_TIMEOUT_SECONDS:-180}
+      - TTS_MAX_CHARS=${TTS_MAX_CHARS:-2000}
+      - OCR_ENABLED=${OCR_ENABLED:-false}
+    volumes:
+      - ./workspace/flash-gen-data:/app/data
+      - ./workspace/flashcard:/workspace/flashcard
+    restart: unless-stopped
+    networks:
+      - app-net
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8535/', timeout=15)"
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  pdf-tutor:
+    image: pdf-tutor:local
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.pdf-tutor
+      args:
+        PUBLIC_IP: ${PUBLIC_IP:-192.168.1.19}
+    container_name: pdf-tutor
+    ports:
+      - "8536:8536"
+    environment:
+      - QUIZ_DATABASE_PATH=/app/data/pdf_tutor.sqlite3
+      - SHARED_FLASHCARD_DIR=/workspace/flashcard
+      - TTS_BASE_URL=http://piper-tts:5000
+      - TTS_TIMEOUT_SECONDS=${TTS_TIMEOUT_SECONDS:-180}
+      - TTS_MAX_CHARS=${TTS_MAX_CHARS:-2000}
+      - ANSWER_SIMILARITY_THRESHOLD=${ANSWER_SIMILARITY_THRESHOLD:-0.65}
+      - WEBRTC_MAX_SESSION_SECONDS=${WEBRTC_MAX_SESSION_SECONDS:-180}
+    volumes:
+      - ./workspace/pdf-tutor-data:/app/data
+      - ./workspace/flashcard:/workspace/flashcard:ro
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8536/api/health', context=ssl.create_default_context(cafile='/etc/ssl/certs/pdf-tutor-cert.pem'), timeout=10)"
+      interval: 30s
+      timeout: 15s
+      retries: 3
+      start_period: 30s
+
+  chat-assistant:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.chat
+      args:
+        PUBLIC_IP: ${PUBLIC_IP:-192.168.1.19}
+    container_name: chat_assistant
+    ports:
+      - "8520:8520"
+    environment:
+      - TTS_BASE_URL=http://piper-tts:5000
+      - TTS_TIMEOUT_SECONDS=${TTS_TIMEOUT_SECONDS:-180}
+      - TTS_MAX_CHARS=${TTS_MAX_CHARS:-2000}
+      - LLM_URL=${CHAT_LLM_URL:-http://192.168.1.16:11434/v1}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:latest}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - LLM_TIMEOUT_SECONDS=${LLM_TIMEOUT_SECONDS:-120}
+    volumes:
+      - ./PDFcombo-ssl/data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import ssl, urllib.request; urllib.request.urlopen('https://localhost:8520/api/health', context=ssl.create_default_context(cafile='/etc/ssl/certs/chat-assistant-cert.pem'), timeout=10)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  pdf2audio:
+    build:
+      context: ./PDFcombo-ssl
+      dockerfile: Dockerfile.pdf2audio
+    container_name: pdf2audio_podcast_maker
+    ports:
+      - "8522:8522"
+    environment:
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8522
+      - TTS_BASE_URL=http://piper-tts:5000
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-http://192.168.1.16:11434/v1}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3.5:latest}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - LLM_TIMEOUT_SECONDS=${LLM_TIMEOUT_SECONDS:-180}
+      - PIPER_TIMEOUT_SECONDS=${PIPER_TIMEOUT_SECONDS:-600}
+      - PDF2AUDIO_OUTPUT_DIR=/app/data/podcasts
+      - PDF2AUDIO_MAX_UPLOAD_MB=${PDF2AUDIO_MAX_UPLOAD_MB:-100}
+    volumes:
+      - ./workspace/pdf2audio-data:/app/data
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8522/api/health', timeout=10)"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  pdf2audio-mcp-http:
+    build:
+      context: ./PDFcombo-ssl/services/pdf2audio
+      dockerfile: Dockerfile.mcp
+    container_name: pdf2audio-mcp-http
+    ports:
+      - "8523:8523"
+    environment:
+      - MCP_TRANSPORT=streamable-http
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8523
+      - PDF2AUDIO_DATA_ROOT=/data
+      - OUTPUT_DIR=/data/podcasts
+      - TMPDIR=/data/tmp
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      # mcp_server.py calls Ollama's native /api/chat, so this needs the base URL.
+      - OLLAMA_BASE_URL=${OLLAMA_MCP_BASE_URL:-http://192.168.1.16:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3-coder:latest}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - PIPER_URL=http://piper-tts:5000
+    volumes:
+      - ./PDFcombo-ssl/services/pdf2audio:/app
+      - ./workspace/pdf2audio-data:/data
+    mem_limit: ${PDF2AUDIO_MEM_LIMIT:-8g}
+    mem_reservation: ${PDF2AUDIO_MEM_RESERVATION:-2g}
+    shm_size: ${PDF2AUDIO_SHM_SIZE:-2g}
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    command:
+      - python
+      - mcp_entrypoint.py
+      - --transport
+      - streamable-http
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8523"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('localhost', 8523), timeout=5).close()"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  pdf2audio-mcp-sse:
+    build:
+      context: ./PDFcombo-ssl/services/pdf2audio
+      dockerfile: Dockerfile.mcp
+    container_name: pdf2audio-mcp-sse
+    ports:
+      - "8524:8524"
+    environment:
+      - MCP_TRANSPORT=sse
+      - MCP_HOST=0.0.0.0
+      - MCP_PORT=8524
+      - PDF2AUDIO_DATA_ROOT=/data
+      - OUTPUT_DIR=/data/podcasts
+      - TMPDIR=/data/tmp
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_MCP_BASE_URL:-http://192.168.1.16:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3-coder:latest}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - PIPER_URL=http://piper-tts:5000
+    volumes:
+      - ./PDFcombo-ssl/services/pdf2audio:/app
+      - ./workspace/pdf2audio-data:/data
+    mem_limit: ${PDF2AUDIO_MEM_LIMIT:-8g}
+    mem_reservation: ${PDF2AUDIO_MEM_RESERVATION:-2g}
+    shm_size: ${PDF2AUDIO_SHM_SIZE:-2g}
+    restart: unless-stopped
+    networks:
+      - app-net
+    depends_on:
+      piper-tts:
+        condition: service_healthy
+    command:
+      - python
+      - mcp_entrypoint.py
+      - --transport
+      - sse
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8524"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('localhost', 8524), timeout=5).close()"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  # Stdio MCP is a client transport, not a network daemon. Start only when
+  # needed with: docker compose --profile mcp-stdio up -d
+  pdf2audio-mcp-stdio:
+    profiles: ["mcp-stdio"]
+    build:
+      context: ./PDFcombo-ssl/services/pdf2audio
+      dockerfile: Dockerfile.mcp
+    container_name: pdf2audio-mcp-stdio
+    environment:
+      - MCP_TRANSPORT=stdio
+      - PDF2AUDIO_DATA_ROOT=/data
+      - OUTPUT_DIR=/data/podcasts
+      - TMPDIR=/data/tmp
+      - LLM_PROVIDER=${LLM_PROVIDER:-ollama}
+      - OLLAMA_BASE_URL=${OLLAMA_MCP_BASE_URL:-http://192.168.1.16:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-qwen3-coder:latest}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - PIPER_URL=http://piper-tts:5000
+    volumes:
+      - ./PDFcombo-ssl/services/pdf2audio:/app
+      - ./workspace/pdf2audio-data:/data
+    mem_limit: ${PDF2AUDIO_MEM_LIMIT:-8g}
+    mem_reservation: ${PDF2AUDIO_MEM_RESERVATION:-2g}
+    shm_size: ${PDF2AUDIO_SHM_SIZE:-2g}
+    stdin_open: true
+    tty: true
+    restart: "no"
+    networks:
+      - app-net
+    command:
+      - python
+      - mcp_entrypoint.py
+      - --transport
+      - stdio
+
+  mcp-distributor:
+    build:
+      context: ./PDFcombo-ssl/mcp-client-distributor-chat
+    container_name: mcp-distributor
+    ports:
+      - "7860:7860"
+    environment:
+      - LLM_BASE_URL=${DISTRIBUTOR_LLM_URL:-http://192.168.1.16:11434/v1}
+      - LLM_MODEL=${LLM_MODEL:-qwen3-coder:latest}
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      - OPENROUTER_BASE_URL=${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      - OPENROUTER_MODEL=${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      - PDF2AUDIO_MCP_URL=http://pdf2audio-mcp-http:8523/mcp
+      - PDF2AUDIO_MCP_FALLBACK_URL=http://pdf2audio-mcp-sse:8524/sse
+      - PDF_READER_MCP_URL=${PDF_READER_MCP_URL:-}
+      - PDF_TUTOR_MCP_URL=${PDF_TUTOR_MCP_URL:-}
+      - MCP_CALL_TIMEOUT=${MCP_CALL_TIMEOUT:-300}
+      - DISTRIBUTOR_MAX_UPLOAD=${DISTRIBUTOR_MAX_UPLOAD:-200mb}
+    volumes:
+      - ./PDFcombo-ssl/mcp-client-distributor-chat:/app
+      - ./workspace/mcp-distributor-data:/app/data
+    networks:
+      - app-net
+    depends_on:
+      pdf2audio-mcp-http:
+        condition: service_healthy
+      pdf2audio-mcp-sse:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; socket.create_connection(('localhost', 7860), timeout=5).close()"
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
