@@ -1,4 +1,4 @@
-# PDF Tutor and Audio PDF Reader
+# pdf-tutor-mod
 
 A PDF reading and study workspace with Piper text-to-speech, flashcards,
 quizzes, chat, and PDF-to-podcast generation. This project builds on the
