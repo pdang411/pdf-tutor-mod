@@ -25,9 +25,10 @@ source PDF for accuracy.
 ## Quick start
 
 1. Install Docker and Docker Compose.
-2. Copy `.env.example` to `.env` and adjust the Ollama endpoints and
-   `PUBLIC_IP` for your setup. Add `OPENROUTER_API_KEY` only if using
-   OpenRouter; keep `.env` private.
+2. Copy `env.template` to `.env` (do not overwrite an existing `.env`).
+   Replace the placeholder `OPENROUTER_API_KEY` with your OpenRouter API key
+   if using OpenRouter; otherwise leave it blank. Keep `.env` private.
+   Configure Ollama as described below.
 3. From this repository's root, run:
 
    ```sh
@@ -49,6 +50,31 @@ Download a Piper voice through the voice setup UI before generating audio.
 HTTPS services use self-signed certificates; microphone use may require
 trusting them. These apps do not provide login, so do not expose them to
 untrusted users.
+
+### Ollama configuration
+
+Replace the example address with the network IP of your Ollama server.
+The OpenAI-compatible endpoint ends in `/v1` (not `/vi`):
+
+```text
+OLLAMA_BASE_URL=http://192.168.X.X:11434/v1
+CHAT_LLM_URL=http://192.168.X.X:11434/v1
+DISTRIBUTOR_LLM_URL=http://192.168.X.X:11434/v1
+OLLAMA_MCP_BASE_URL=http://192.168.X.X:11434
+PDF_READER_LLM_URL=http://192.168.X.X:11434
+PIPER_LLM_URL=http://192.168.X.X:11434
+```
+
+Add these settings to `.env`. Docker Compose uses these variables rather
+than the template's `OLLAMA_ENDPOINT`. Set `PUBLIC_IP` to the address used
+to access the HTTPS interfaces; the template's `HOST_IP` is not used by
+Compose. See `.env.example` for the full set of options.
+
+For applications running directly on the Ollama machine, the compatible
+endpoint can be `http://localhost:11434/v1`. Inside a Docker container,
+`localhost` refers to that container, not the host. On Docker Desktop,
+`http://host.docker.internal:11434/v1` can reach Ollama on the host if
+Ollama accepts connections from Docker.
 
 See the [original README](PDFcombo-ssl/README.md) for detailed setup,
 configuration, architecture, and troubleshooting.
